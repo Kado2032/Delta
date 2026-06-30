@@ -6,8 +6,8 @@ export type Post = {
   // time: string
   body: string
   // replies: number
-  // likes: number
-  // liked: boolean
+  like_count: number
+  liked: boolean
   user: {
     id: number
     name: string
