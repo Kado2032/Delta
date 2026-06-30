@@ -1,9 +1,10 @@
+import { router } from "@inertiajs/react"
 const INDIGO = "#6366f1"
 
 const NAV_ITEMS = [
   { label: "ホーム", active: true },
   { label: "通知", active: false },
-  { label: "プロフィール", active: false },
+  { label: "マイページ", active: false },
 ]
 
 type Props = {
@@ -13,18 +14,30 @@ type Props = {
 }
 
 export default function Sidebar({ userName, userHandle, userInitials }: Props) {
+  const handleSignOut = (e: React.MouseEvent) => {
+    e.preventDefault()
+    fetch("/users/sign_out", {
+      method: "DELETE",
+      headers: {
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") ?? "",
+      }
+    }).then(() => {
+      window.location.href = "/users/sign_in"
+    })
+  }
+
   return (
-    <aside className="sticky top-0 h-screen w-48 flex-shrink-0 flex flex-col justify-between px-3 py-5">
+    <aside className="sticky top-0 h-screen w-52 flex-shrink-0 flex flex-col justify-between px-3 py-5">
       <div>
         <div className="px-2 pb-5 text-xl font-bold tracking-tight text-[#1a1a2e]">
-          Po<span style={{ color: INDIGO }}>.</span>ster
+          Delta
         </div>
 
         <nav className="flex flex-col gap-0.5">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.label}
-              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-colors w-full text-left"
+              className="cursor-pointer flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-colors w-full text-left"
               style={item.active
                 ? { background: "#ededfd", color: INDIGO, fontWeight: 500 }
                 : { color: "#555" }
@@ -35,15 +48,15 @@ export default function Sidebar({ userName, userHandle, userInitials }: Props) {
           ))}
         </nav>
 
-        <button
+        {/* <button
           className="cursor-pointer mt-4 w-full rounded-xl py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90"
           style={{ background: INDIGO }}
         >
           + 投稿する
-        </button>
+        </button> */}
       </div>
 
-      <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 cursor-pointer transition-colors">
+      <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 transition-colors">
         <div
           className="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-semibold flex-shrink-0"
           style={{ background: "#ededfd", color: INDIGO }}
@@ -54,6 +67,9 @@ export default function Sidebar({ userName, userHandle, userInitials }: Props) {
           <p className="text-sm font-semibold text-[#1a1a2e] truncate">{userName}</p>
           <p className="text-xs text-gray-400 truncate">{userHandle}</p>
         </div>
+        <button className="cursor-pointer ml-3" onClick={handleSignOut}>
+          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z" /></svg>
+        </button>
       </div>
     </aside>
   )

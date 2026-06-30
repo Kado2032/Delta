@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   devise_for :users, controllers: {
-    registrations: 'users/registrations'
+    registrations: "users/registrations"
   }
 
   # Redirect to localhost from 127.0.0.1 to use same IP address with Vite server
@@ -9,5 +9,5 @@ Rails.application.routes.draw do
   end
 
   root "posts#index"
-  resources :posts, only: %i[index show new create edit update destroy]
+  resources :posts, only: %i[index show create edit update destroy]
 end
