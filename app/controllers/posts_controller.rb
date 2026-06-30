@@ -2,15 +2,16 @@ class PostsController < ApplicationController
   layout "inertia"
   before_action :set_post, only: %i[edit update destroy]
   def index
-    posts = Post.includes(:user).order(created_at: :desc)
+    posts = Post.includes(:user, :likes).order(created_at: :desc)
     render inertia: "posts/index", props: {
       current_user_info: current_user.as_json(only: [ :id, :name, :email ]),
-      posts: posts.as_json(
-        only: [ :id, :body ],
-        include: {
-          user: { only: [ :id, :name ] }
-        }
-      )
+      posts: posts.map { |post|
+        post.as_json(
+          only: [ :id, :body ],
+          methods: [ :like_count ],
+          include: { user: { only: [ :id, :name ] } }
+        ).merge(liked: post.liked_by?(current_user))
+      }
     }
   end
 

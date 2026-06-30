@@ -9,5 +9,7 @@ Rails.application.routes.draw do
   end
 
   root "posts#index"
-  resources :posts, only: %i[index show create edit update destroy]
+  resources :posts, only: %i[index show create edit update destroy] do
+    resource :like, only: %i[create destroy], controller: "likes"
+  end
 end
