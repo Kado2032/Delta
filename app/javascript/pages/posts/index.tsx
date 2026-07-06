@@ -1,5 +1,4 @@
 import { useState } from "react"
-import Sidebar from "@/components/Sidebar"
 import Timeline, { type Post } from "@/components/Timeline"
 import Postform from "@/components/Postform"
 import EditPost from "@/components/EditPost"
@@ -23,12 +22,6 @@ export default function Index({ current_user_info, posts }: Props) {
   return (
     <div className="min-h-screen bg-[#f8f7f5]">
       <div className="flex max-w-4xl mx-auto">
-
-        <Sidebar
-          userName={current_user_info.name}
-          userHandle="@kado_dev"
-          userInitials={current_user_info.name[0].toUpperCase()}
-        />
 
         <main className="flex-1 border-x border-gray-200 bg-white min-h-screen">
           <header className="sticky top-0 z-10 px-5 py-3 border-b border-gray-100 bg-white/90 backdrop-blur-sm">

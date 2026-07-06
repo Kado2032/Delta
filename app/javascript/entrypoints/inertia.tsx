@@ -1,30 +1,15 @@
 import { createInertiaApp } from '@inertiajs/react'
+import { createRoot } from 'react-dom/client'
+import Layout from '@/components/Layout'
 
-void createInertiaApp({
-  pages: "../pages",
-
-  strictMode: true,
-
-  defaults: {
-    form: {
-      forceIndicesArrayFormatInFormData: false,
-      withAllErrors: true,
-    },
-    visitOptions: () => {
-      return { queryStringArrayFormat: "brackets" }
-    },
+createInertiaApp({
+  resolve: name => {
+    const pages = import.meta.glob('../pages/**/*.tsx', { eager: true })
+    const page = pages[`../pages/${name}.tsx`] as any
+    page.default.layout ??= (page: React.ReactNode) => <Layout>{page}</Layout>
+    return page
   },
-}).catch((error) => {
-  // This ensures this entrypoint is only loaded on Inertia pages
-  // by checking for the presence of the root element (#app by default).
-  // Feel free to remove this `catch` if you don't need it.
-  if (document.getElementById("app")) {
-    throw error
-  } else {
-    console.error(
-      "Missing root element.\n\n" +
-      "If you see this error, it probably means you loaded Inertia.js on non-Inertia pages.\n" +
-      'Consider moving <%= vite_typescript_tag "inertia.tsx" %> to the Inertia-specific layout instead.',
-    )
-  }
+  setup({ el, App, props }) {
+    createRoot(el).render(<App {...props} />)
+  },
 })

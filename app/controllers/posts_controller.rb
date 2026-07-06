@@ -39,8 +39,8 @@ class PostsController < ApplicationController
   end
 
   def destroy
-    @post.destroy
-    redirect_to posts_path, notice: "Post deleted successfully."
+    @post.destroy!
+    redirect_back fallback_location: posts_path, notice: "Post deleted successfully."
   end
 
   private

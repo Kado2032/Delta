@@ -26,6 +26,20 @@ export default function Sidebar({ userName, userHandle, userInitials }: Props) {
     })
   }
 
+  const handleSidebarButton = (label: string) => {
+    switch (label) {
+      case "ホーム":
+        router.get("/");
+        break;
+      case "通知":
+        router.get("/");
+        break;
+      case "マイページ":
+        router.get("/mypage");
+        break;
+    }
+  }
+
   return (
     <aside className="sticky top-0 h-screen w-52 flex-shrink-0 flex flex-col justify-between px-3 py-5">
       <div>
@@ -42,6 +56,7 @@ export default function Sidebar({ userName, userHandle, userInitials }: Props) {
                 ? { background: "#ededfd", color: INDIGO, fontWeight: 500 }
                 : { color: "#555" }
               }
+              onClick={() => handleSidebarButton(item.label)}
             >
               {item.label}
             </button>

@@ -1,18 +1,4 @@
-import PostCard from "@/components/PostCard"
-
-export type Post = {
-  id: number
-  // handle: string
-  // time: string
-  body: string
-  // replies: number
-  like_count: number
-  liked: boolean
-  user: {
-    id: number
-    name: string
-  }
-}
+import PostCard, {Post} from "@/components/PostCard"
 
 type Props = {
   posts: Post[]
