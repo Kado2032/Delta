@@ -1,4 +1,5 @@
-import PostCard, {Post} from "@/components/PostCard"
+import PostCard, { type Post } from "@/components/PostCard"
+export type { Post }
 
 type Props = {
   posts: Post[]

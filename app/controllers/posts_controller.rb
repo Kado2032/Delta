@@ -32,7 +32,7 @@ class PostsController < ApplicationController
 
   def update
     if @post.update(post_params)
-      redirect_to posts_path, notice: "Post updated successfully."
+      redirect_back fallback_location: posts_path, notice: "Post updated successfully."
     else
       redirect_to posts_path, inertia: { errors: @post.errors.as_json }
     end
