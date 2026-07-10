@@ -4,12 +4,12 @@ class LikesController < ApplicationController
   def create
     like = current_user.likes.build(post: @post)
     like.save
-    redirect_to posts_path, notice: "Post deleted successfully."
+    redirect_back fallback_location: posts_path, notice: "Post deleted successfully."
   end
 
   def destroy
     current_user.likes.find_by(post: @post)&.destroy
-    redirect_to posts_path, notice: "Post deleted successfully."
+    redirect_back fallback_location: posts_path, notice: "Post deleted successfully."
   end
 
   def set_post

@@ -1,5 +1,5 @@
 import { useForm } from "@inertiajs/react"
-import type { Post } from "@/components/Timeline"
+import type { Post } from "@/components/PostCard"
 
 const INDIGO = "#6366f1"
 
