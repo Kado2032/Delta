@@ -1,4 +1,5 @@
 import { useForm } from "@inertiajs/react"
+import { useState } from "react"
 
 type UserInfo = {
   id: number
@@ -6,6 +7,7 @@ type UserInfo = {
   bio: string
   country: string
   home_page_url: string
+  avatar_url: string | null
 }
 
 type Props = {
@@ -16,22 +18,69 @@ type Props = {
 const INDIGO = "#6366f1"
 
 export default function EditProfile({ user, onClose }: Props) {
-  const { data, setData, patch, processing, errors } = useForm({
+  const [preview, setPreview] = useState<string | null>(user.avatar_url)
+  const { data, setData, patch, processing, errors, setError, clearErrors } = useForm({
     name: user.name,
     bio: user.bio ?? "",
     country: user.country ?? "",
     home_page_url: user.home_page_url ?? "",
+    avatar: null as File | null
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("avatar", "5MB以内の画像を選択してください")
+      return
+    }
+
+    clearErrors("avatar")
+    setData("avatar", file)
+    const newPreview = URL.createObjectURL(file)
+    setPreview((prev) => {
+      if (prev && prev.startsWith("blob:")) {
+        URL.revokeObjectURL(prev)
+      }
+      return newPreview
+    })
+  }
+
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     patch(`/mypage/${user.id}`, {
+      forceFormData: true,
       onSuccess: () => onClose?.(),
     })
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="flex flex-col items-center gap-2">
+        <div className="relative">
+          <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-slate-200 bg-linear-to-br from-violet-500 to-teal-400">
+            {preview && (
+              <img src={preview} alt="avatar" className="h-full w-full object-cover" />
+            )}
+          </div>
+          <label
+            htmlFor="avatar-upload"
+            className="absolute bottom-0 right-0 h-6 w-6 rounded-full bg-indigo-500 text-white flex items-center justify-center cursor-pointer text-xs hover:bg-indigo-600"
+          >
+            ＋
+          </label>
+        </div>
+        <input
+          id="avatar-upload"
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleFileChange}
+        />
+        {errors.avatar && <p className="text-red-400 text-xs">{errors.avatar}</p>}
+      </div>
+
       <div>
         <label className="block text-sm font-medium text-slate-700 mb-1">名前</label>
         <input

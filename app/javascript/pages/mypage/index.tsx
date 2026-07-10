@@ -19,6 +19,7 @@ type UserInfo = {
   country: string
   home_page_url: string
   created_at: string
+  avatar_url: string | null
 }
 
 type Props = {
@@ -63,7 +64,11 @@ export default function Index({ posts, current_user_info }: Props) {
       {/* プロフィール本体 */}
       <div className="px-4">
         <div className="flex justify-between items-end -mt-12">
-          <div className="h-24 w-24 rounded-full border-4 border-white bg-linear-to-br from-violet-500 to-teal-400" />
+          <div className="h-24 w-24 rounded-full border-4 border-white overflow-hidden bg-linear-to-br from-violet-500 to-teal-400">
+            {current_user_info.avatar_url && (
+              <img src={current_user_info.avatar_url} alt="avatar" className="h-full w-full object-cover" />
+            )}
+          </div>
           <button
             className="mt-14 rounded-full border border-slate-300 px-4 py-1.5 font-bold text-sm hover:bg-slate-100 cursor-pointer"
             onClick={() => setIsEditingProfile(true)}

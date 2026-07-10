@@ -15,6 +15,7 @@ export type Post = {
   user: {
     id: number
     name: string
+    avatar_url: string | null
   }
 }
 
@@ -58,7 +59,11 @@ export default function PostCard({ post, currentUserId, onEdit }: Props) {
   return (
     <article className="border-b border-slate-200 px-4 py-3 hover:bg-slate-50 transition-colors cursor-pointer">
       <div className="flex gap-3">
-        <div className={`h-10 w-10 rounded-full bg-linear-to-br ${avatarGradient(post.user.id)} shrink-0`} />
+        <div className={`h-10 w-10 rounded-full overflow-hidden bg-linear-to-br ${avatarGradient(post.user.id)} shrink-0`}>
+          {post.user.avatar_url && (
+            <img src={post.user.avatar_url} alt="avatar" className="h-full w-full object-cover" />
+          )}
+        </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1 text-sm">
             <span className="font-bold text-slate-900 truncate">{post.user.name}</span>

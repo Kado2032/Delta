@@ -1,19 +1,28 @@
-import { router } from "@inertiajs/react"
+import { router, usePage } from "@inertiajs/react"
 const INDIGO = "#6366f1"
 
 const NAV_ITEMS = [
-  { label: "ホーム", active: true },
-  { label: "通知", active: false },
-  { label: "マイページ", active: false },
+  { label: "ホーム" },
+  { label: "通知" },
+  { label: "マイページ" },
 ]
 
 type Props = {
   userName: string
   userHandle: string
   userInitials: string
+  avatarUrl: string | null
 }
 
-export default function Sidebar({ userName, userHandle, userInitials }: Props) {
+export default function Sidebar({ userName, userHandle, userInitials, avatarUrl }: Props) {
+  const { url } = usePage()
+
+  const activeLabel = (() => {
+    if (url.startsWith("/mypage")) return "マイページ"
+    if (url.startsWith("/notifications")) return "通知"
+    return "ホーム"
+  })()
+
   const handleSignOut = (e: React.MouseEvent) => {
     e.preventDefault()
     fetch("/users/sign_out", {
@@ -52,7 +61,7 @@ export default function Sidebar({ userName, userHandle, userInitials }: Props) {
             <button
               key={item.label}
               className="cursor-pointer flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-colors w-full text-left"
-              style={item.active
+              style={item.label === activeLabel
                 ? { background: "#ededfd", color: INDIGO, fontWeight: 500 }
                 : { color: "#555" }
               }
@@ -67,10 +76,14 @@ export default function Sidebar({ userName, userHandle, userInitials }: Props) {
 
       <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 transition-colors">
         <div
-          className="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-semibold shrink-0"
+          className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-xs font-semibold shrink-0"
           style={{ background: "#ededfd", color: INDIGO }}
         >
-          {userInitials}
+          {avatarUrl ? (
+            <img src={avatarUrl} alt="avatar" className="h-full w-full object-cover" />
+          ) : (
+            userInitials
+          )}
         </div>
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[#1a1a2e] truncate">{userName}</p>

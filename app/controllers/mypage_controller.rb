@@ -1,25 +1,31 @@
 class MypageController < ApplicationController
   layout "inertia"
   def index
-    posts = current_user.posts.includes(:user, :likes).order(created_at: :desc)
+    avatar_url = current_user.avatar.attached? ? url_for(current_user.avatar) : nil
+    posts = current_user.posts.includes(:likes).order(created_at: :desc)
     render inertia: "mypage/index", props: {
-      current_user_info: current_user.as_json(only: [ :id, :name, :email, :bio, :country, :home_page_url, :created_at ]),
+      current_user_info: current_user.as_json(only: [ :id, :name, :email, :bio, :country, :home_page_url, :created_at ]).merge(
+        avatar_url: avatar_url
+      ),
       posts: posts.map { |post|
-        post.as_json(
-          only: [ :id, :body ],
-          methods: [ :like_count ],
-          include: { user: { only: [ :id, :name ] } }
-        ).merge(liked: post.liked_by?(current_user))
+        post.as_json(only: [ :id, :body ], methods: [ :like_count ]).merge(
+          liked: post.liked_by?(current_user),
+          user: {
+            id: current_user.id,
+            name: current_user.name,
+            avatar_url: avatar_url
+          }
+        )
       }
     }
   end
 
   def update
-    user_params = params.expect(mypage: %i[name bio country home_page_url])
+    user_params = params.permit(:name, :bio, :country, :home_page_url, :avatar)
     if current_user.update(user_params)
-      redirect_back fallback_location: mypage_path, notice: "User information updated successfully."
+      redirect_to mypage_index_path, notice: "User information updated successfully."
     else
-      redirect_to mypage_path, inertia: { errors: current_user.errors.as_json }
+      redirect_to mypage_index_path, inertia: { errors: current_user.errors.as_json }
     end
   end
 end

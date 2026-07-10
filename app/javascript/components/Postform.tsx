@@ -4,9 +4,10 @@ const INDIGO = "#6366f1"
 
 type Props = {
   user_name: string
+  avatar_url: string | null
 };
 
-export default function Postform({ user_name }: Props) {
+export default function Postform({ user_name, avatar_url }: Props) {
   const { data, setData, post, processing, reset, errors } = useForm({
     body: "",
   })
@@ -24,10 +25,14 @@ export default function Postform({ user_name }: Props) {
   return (
     <div className="flex gap-3 px-5 py-4 border-b border-gray-100 bg-[#fafafa]">
       <div
-        className="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-semibold flex-shrink-0"
+        className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-xs font-semibold shrink-0"
         style={{ background: "#ededfd", color: INDIGO }}
       >
-        {user_name[0]}
+        {avatar_url ? (
+          <img src={avatar_url} alt="avatar" className="h-full w-full object-cover" />
+        ) : (
+          user_name[0]
+        )}
       </div>
       <div className="flex-1">
         <textarea
@@ -48,7 +53,7 @@ export default function Postform({ user_name }: Props) {
           <button
             onClick={handleSubmit}
             disabled={processing || data.body.trim().length === 0}
-            className="cursor-pointer text-white text-sm font-medium px-4 py-2 rounded-xl hover:opacity-90 disabled:opacity-40 transition-colors flex-shrink-0"
+            className="cursor-pointer text-white text-sm font-medium px-4 py-2 rounded-xl hover:opacity-90 disabled:opacity-40 transition-colors shrink-0"
             style={{ background: INDIGO }}
           >
             送信

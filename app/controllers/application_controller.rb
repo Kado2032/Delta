@@ -13,7 +13,9 @@ class ApplicationController < ActionController::Base
 
   def set_inertia_shared_props
     inertia_share(
-      current_user_info: current_user&.as_json(only: %i[id name email])
+      current_user_info: current_user&.as_json(only: %i[id name email])&.merge(
+        avatar_url: current_user&.avatar&.attached? ? url_for(current_user.avatar) : nil
+      )
     )
   end
 end

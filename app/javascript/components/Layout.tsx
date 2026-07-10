@@ -16,6 +16,7 @@ export default function Layout({ children }: Props) {
           userName={current_user_info?.name ?? ""}
           userHandle="@kado_dev"
           userInitials={initials}
+          avatarUrl={current_user_info?.avatar_url ?? null}
         />
         <main className="flex-1 border-x border-gray-200 bg-white min-h-screen">
           {children}

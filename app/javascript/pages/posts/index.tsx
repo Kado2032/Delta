@@ -9,6 +9,7 @@ type UserInfo = {
   id: number
   name: string
   email: string
+  avatar_url: string | null
 }
 
 type Props = {
@@ -40,7 +41,7 @@ export default function Index({ current_user_info, posts }: Props) {
             </button>
           </div>
 
-          <Postform user_name={current_user_info.name} />
+          <Postform user_name={current_user_info.name} avatar_url={current_user_info.avatar_url} />
 
           <Timeline
             posts={posts}
