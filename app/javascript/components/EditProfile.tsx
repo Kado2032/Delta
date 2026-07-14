@@ -8,6 +8,7 @@ type UserInfo = {
   country: string
   home_page_url: string
   avatar_url: string | null
+  banner_url: string | null
 }
 
 type Props = {
@@ -18,33 +19,41 @@ type Props = {
 const INDIGO = "#6366f1"
 
 export default function EditProfile({ user, onClose }: Props) {
-  const [preview, setPreview] = useState<string | null>(user.avatar_url)
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(user.avatar_url)
+  const [bannerPreview, setBannerPreview] = useState<string | null>(user.banner_url)
   const { data, setData, patch, processing, errors, setError, clearErrors } = useForm({
     name: user.name,
     bio: user.bio ?? "",
     country: user.country ?? "",
     home_page_url: user.home_page_url ?? "",
-    avatar: null as File | null
+    avatar: null as File | null,
+    banner: null as File | null,
   })
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-
     if (file.size > 5 * 1024 * 1024) {
       setError("avatar", "5MB以内の画像を選択してください")
       return
     }
-
     clearErrors("avatar")
     setData("avatar", file)
-    const newPreview = URL.createObjectURL(file)
-    setPreview((prev) => {
-      if (prev && prev.startsWith("blob:")) {
-        URL.revokeObjectURL(prev)
-      }
-      return newPreview
-    })
+    const url = URL.createObjectURL(file)
+    setAvatarPreview((prev) => { if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev); return url })
+  }
+
+  const handleBannerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (file.size > 10 * 1024 * 1024) {
+      setError("banner", "10MB以内の画像を選択してください")
+      return
+    }
+    clearErrors("banner")
+    setData("banner", file)
+    const url = URL.createObjectURL(file)
+    setBannerPreview((prev) => { if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev); return url })
   }
 
   const handleSubmit = (e: React.SyntheticEvent) => {
@@ -57,11 +66,29 @@ export default function EditProfile({ user, onClose }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {/* バナー */}
+      <div>
+        <label className="block text-sm font-medium text-slate-700 mb-1">バナー画像</label>
+        <label htmlFor="banner-upload" className="block cursor-pointer group relative">
+          <div className="h-24 w-full rounded-xl overflow-hidden bg-linear-to-r from-indigo-500 via-violet-500 to-teal-400">
+            {bannerPreview && (
+              <img src={bannerPreview} alt="banner" className="h-full w-full object-cover" />
+            )}
+          </div>
+          <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
+            <span className="text-white text-xs font-medium">画像を変更</span>
+          </div>
+        </label>
+        <input id="banner-upload" type="file" accept="image/*" className="hidden" onChange={handleBannerChange} />
+        {errors.banner && <p className="text-red-400 text-xs mt-1">{errors.banner}</p>}
+      </div>
+
+      {/* アバター */}
       <div className="flex flex-col items-center gap-2">
         <div className="relative">
           <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-slate-200 bg-linear-to-br from-violet-500 to-teal-400">
-            {preview && (
-              <img src={preview} alt="avatar" className="h-full w-full object-cover" />
+            {avatarPreview && (
+              <img src={avatarPreview} alt="avatar" className="h-full w-full object-cover" />
             )}
           </div>
           <label
@@ -76,7 +103,7 @@ export default function EditProfile({ user, onClose }: Props) {
           type="file"
           accept="image/*"
           className="hidden"
-          onChange={handleFileChange}
+          onChange={handleAvatarChange}
         />
         {errors.avatar && <p className="text-red-400 text-xs">{errors.avatar}</p>}
       </div>

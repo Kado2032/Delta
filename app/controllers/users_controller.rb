@@ -2,11 +2,13 @@ class UsersController < ApplicationController
   def show
     user = User.find(params[:id])
     avatar_url = user.avatar.attached? ? url_for(user.avatar) : nil
+    banner_url = user.banner.attached? ? url_for(user.banner) : nil
     posts = user.posts.includes(:likes).order(created_at: :desc)
 
     render inertia: "users/show", props: {
       user_info: user.as_json(only: [ :id, :name, :bio, :country, :home_page_url, :created_at ]).merge(
         avatar_url: avatar_url,
+        banner_url: banner_url,
         following_count: user.following.count,
         followers_count: user.followers.count
       ),

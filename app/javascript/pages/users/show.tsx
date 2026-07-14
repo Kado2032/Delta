@@ -17,6 +17,7 @@ type UserInfo = {
   home_page_url: string
   created_at: string
   avatar_url: string | null
+  banner_url: string | null
   following_count: number
   followers_count: number
 }
@@ -65,7 +66,11 @@ export default function Show({ user_info, posts, is_following, is_own_profile, c
         </div>
       </div>
 
-      <div className="h-40 bg-linear-to-r from-indigo-500 via-violet-500 to-teal-400" />
+      <div className="h-40 bg-linear-to-r from-indigo-500 via-violet-500 to-teal-400 overflow-hidden">
+        {user_info.banner_url && (
+          <img src={user_info.banner_url} alt="banner" className="h-full w-full object-cover" />
+        )}
+      </div>
 
       <div className="px-4">
         <div className="flex justify-between items-end -mt-12">
