@@ -15,10 +15,14 @@ type UserInfo = {
 type Props = {
   current_user_info: UserInfo
   posts: Post[]
+  following_posts: Post[]
 }
 
-export default function Index({ current_user_info, posts }: Props) {
+export default function Index({ current_user_info, posts, following_posts }: Props) {
   const [editingPost, setEditingPost] = useState<Post | null>(null)
+  const [activeTab, setActiveTab] = useState<"recommended" | "following">("recommended")
+
+  const displayedPosts = activeTab === "recommended" ? posts : following_posts
 
   return (
     <div className="min-h-screen bg-[#f8f7f5]">
@@ -31,28 +35,44 @@ export default function Index({ current_user_info, posts }: Props) {
 
           <div className="flex border-b border-gray-100">
             <button
-              className="flex-1 py-3 text-sm transition-colors border-b-2 font-medium"
-              style={{ color: INDIGO, borderBottomColor: INDIGO }}
+              className="flex-1 py-3 text-sm transition-colors border-b-2 font-medium cursor-pointer"
+              style={activeTab === "recommended"
+                ? { color: INDIGO, borderBottomColor: INDIGO }
+                : { color: "#9ca3af", borderBottomColor: "transparent" }
+              }
+              onClick={() => setActiveTab("recommended")}
             >
               おすすめ
             </button>
-            <button className="flex-1 py-3 text-sm text-gray-400 hover:bg-gray-50 transition-colors border-b-2 border-transparent">
+            <button
+              className="flex-1 py-3 text-sm transition-colors border-b-2 font-medium cursor-pointer hover:bg-gray-50"
+              style={activeTab === "following"
+                ? { color: INDIGO, borderBottomColor: INDIGO }
+                : { color: "#9ca3af", borderBottomColor: "transparent" }
+              }
+              onClick={() => setActiveTab("following")}
+            >
               フォロー中
             </button>
           </div>
 
           <Postform user_name={current_user_info.name} avatar_url={current_user_info.avatar_url} />
 
-          <Timeline
-            posts={posts}
-            currentUserId={current_user_info.id}
-            onEdit={(post) => setEditingPost(post)}
-          />
+          {activeTab === "following" && following_posts.length === 0 ? (
+            <div className="py-16 text-center text-gray-400 text-sm">
+              フォロー中のユーザーの投稿がまだありません。
+            </div>
+          ) : (
+            <Timeline
+              posts={displayedPosts}
+              currentUserId={current_user_info.id}
+              onEdit={(post) => setEditingPost(post)}
+            />
+          )}
         </main>
 
       </div>
 
-      {/* モーダル */}
       {editingPost && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
