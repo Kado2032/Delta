@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   root "posts#index"
   resources :posts, only: %i[index show create edit update destroy] do
     resource :like, only: %i[create destroy], controller: "likes"
+    resources :comments, only: %i[create destroy]
   end
 
   resources :mypage, only: %i[index update]

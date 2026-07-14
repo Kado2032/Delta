@@ -28,6 +28,7 @@ type UserInfo = {
 type Props = {
   current_user_info: UserInfo
   posts: Post[]
+  liked_posts: Post[]
 }
 
 type StatItemProps = {
@@ -45,7 +46,7 @@ function StatItem({ label, value, onClick }: StatItemProps) {
   )
 }
 
-export default function Index({ posts, current_user_info }: Props) {
+export default function Index({ posts, liked_posts, current_user_info }: Props) {
   const [activeTab, setActiveTab] = useState("投稿")
   const [editingPost, setEditingPost] = useState<Post | null>(null)
   const [isEditingProfile, setIsEditingProfile] = useState(false)
@@ -144,19 +145,26 @@ export default function Index({ posts, current_user_info }: Props) {
 
       {/* 投稿一覧 */}
       <div>
-        {activeTab === "投稿" && posts.length !== 0 ? (
-          posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              currentUserId={current_user_info.id}
-              onEdit={setEditingPost}
-            />
-          ))
-        ) : (
-          <div className="py-16 text-center text-slate-500 text-sm">
-            まだ何もないみたい。
-          </div>
+        {activeTab === "投稿" && (
+          posts.length > 0 ? (
+            posts.map((post) => (
+              <PostCard key={post.id} post={post} currentUserId={current_user_info.id} onEdit={setEditingPost} />
+            ))
+          ) : (
+            <div className="py-16 text-center text-slate-500 text-sm">まだ投稿がありません。</div>
+          )
+        )}
+        {activeTab === "返信" && (
+          <div className="py-16 text-center text-slate-500 text-sm">まだ返信はありません。</div>
+        )}
+        {activeTab === "いいね" && (
+          liked_posts.length > 0 ? (
+            liked_posts.map((post) => (
+              <PostCard key={post.id} post={post} currentUserId={current_user_info.id} onEdit={setEditingPost} />
+            ))
+          ) : (
+            <div className="py-16 text-center text-slate-500 text-sm">まだいいねした投稿はありません。</div>
+          )
         )}
       </div>
 
