@@ -15,6 +15,7 @@ Rails.application.routes.draw do
   end
 
   resources :mypage, only: %i[index update]
+  resources :notifications, only: [:index]
 
   resources :users, only: [:show] do
     resource :follow, only: [ :create, :destroy ], controller: "follows"

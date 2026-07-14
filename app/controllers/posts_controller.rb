@@ -46,6 +46,14 @@ class PostsController < ApplicationController
   def create
     post = current_user.posts.build(post_params)
     if post.save
+      current_user.followers.each do |follower|
+        Notification.create!(
+          user: follower,
+          actor: current_user,
+          notifiable: post,
+          notification_type: :follow_post
+        )
+      end
       redirect_to posts_path, notice: "Post created successfully."
     else
       redirect_to posts_path, inertia: { errors: post.errors.as_json }

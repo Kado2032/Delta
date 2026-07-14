@@ -1,4 +1,6 @@
 import { router, usePage } from "@inertiajs/react"
+import type { SharedProps } from "@/types"
+
 const INDIGO = "#6366f1"
 
 const NAV_ITEMS = [
@@ -15,7 +17,8 @@ type Props = {
 }
 
 export default function Sidebar({ userName, userHandle, userInitials, avatarUrl }: Props) {
-  const { url } = usePage()
+  const { url, props } = usePage<SharedProps>()
+  const unreadCount = props.current_user_info?.unread_notifications_count ?? 0
 
   const activeLabel = (() => {
     if (url.startsWith("/mypage")) return "マイページ"
@@ -67,7 +70,12 @@ export default function Sidebar({ userName, userHandle, userInitials, avatarUrl 
               }
               onClick={() => handleSidebarButton(item.label)}
             >
-              {item.label}
+              <span className="flex-1">{item.label}</span>
+              {item.label === "通知" && unreadCount > 0 && (
+                <span className="ml-auto text-xs font-bold text-white rounded-full px-1.5 py-0.5 min-w-[1.25rem] text-center leading-tight" style={{ background: INDIGO }}>
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
             </button>
           ))}
         </nav>

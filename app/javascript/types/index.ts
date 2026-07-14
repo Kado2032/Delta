@@ -8,6 +8,7 @@ export type UserInfo = {
   name: string
   email: string
   avatar_url: string | null
+  unread_notifications_count: number
 }
 
 export type SharedProps = {
