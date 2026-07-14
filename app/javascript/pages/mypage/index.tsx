@@ -21,6 +21,7 @@ type UserInfo = {
   home_page_url: string
   created_at: string
   avatar_url: string | null
+  banner_url: string | null
   following_count: number
   followers_count: number
 }
@@ -64,7 +65,11 @@ export default function Index({ posts, liked_posts, current_user_info }: Props) 
       </div>
 
       {/* バナー */}
-      <div className="h-40 bg-linear-to-r from-indigo-500 via-violet-500 to-teal-400" />
+      <div className="h-40 bg-linear-to-r from-indigo-500 via-violet-500 to-teal-400 overflow-hidden">
+        {current_user_info.banner_url && (
+          <img src={current_user_info.banner_url} alt="banner" className="h-full w-full object-cover" />
+        )}
+      </div>
 
       {/* プロフィール本体 */}
       <div className="px-4">

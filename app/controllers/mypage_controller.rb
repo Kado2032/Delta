@@ -2,6 +2,7 @@ class MypageController < ApplicationController
   layout "inertia"
   def index
     avatar_url = current_user.avatar.attached? ? url_for(current_user.avatar) : nil
+    banner_url = current_user.banner.attached? ? url_for(current_user.banner) : nil
     posts = current_user.posts.includes(:likes, user: { avatar_attachment: :blob }).order(created_at: :desc)
     liked_posts = Post.joins(:likes)
                       .where(likes: { user_id: current_user.id })
@@ -11,6 +12,7 @@ class MypageController < ApplicationController
     render inertia: "mypage/index", props: {
       current_user_info: current_user.as_json(only: [ :id, :name, :email, :bio, :country, :home_page_url, :created_at ]).merge(
         avatar_url: avatar_url,
+        banner_url: banner_url,
         following_count: current_user.following.count,
         followers_count: current_user.followers.count
       ),
@@ -20,7 +22,7 @@ class MypageController < ApplicationController
   end
 
   def update
-    user_params = params.permit(:name, :bio, :country, :home_page_url, :avatar)
+    user_params = params.permit(:name, :bio, :country, :home_page_url, :avatar, :banner)
     if current_user.update(user_params)
       redirect_to mypage_index_path, notice: "User information updated successfully."
     else

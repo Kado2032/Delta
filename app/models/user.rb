@@ -18,10 +18,15 @@ class User < ApplicationRecord
   end
 
   has_one_attached :avatar
+  has_one_attached :banner
 
   validates :avatar,
   content_type: [ "image/png", "image/jpeg", "image/webp" ],
   size: { less_than: 5.megabytes, message: "は5MB以内にしてください。" }
+
+  validates :banner,
+  content_type: [ "image/png", "image/jpeg", "image/webp" ],
+  size: { less_than: 10.megabytes, message: "は10MB以内にしてください。" }
 
   validates :name, presence: true, uniqueness: true, length: { maximum: 50 }
 end
