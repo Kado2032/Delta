@@ -7,6 +7,15 @@ class User < ApplicationRecord
   has_many :posts, dependent: :destroy
   has_many :likes, dependent: :destroy
 
+  has_many :following_relationships, class_name: "Follow", foreign_key: :follower_id, dependent: :destroy
+  has_many :follower_relationships, class_name: "Follow", foreign_key: :following_id, dependent: :destroy
+  has_many :following, through: :following_relationships
+  has_many :followers, through: :follower_relationships
+
+  def following?(user)
+    following.include?(user)
+  end
+
   has_one_attached :avatar
 
   validates :avatar,

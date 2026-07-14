@@ -5,7 +5,9 @@ class MypageController < ApplicationController
     posts = current_user.posts.includes(:likes).order(created_at: :desc)
     render inertia: "mypage/index", props: {
       current_user_info: current_user.as_json(only: [ :id, :name, :email, :bio, :country, :home_page_url, :created_at ]).merge(
-        avatar_url: avatar_url
+        avatar_url: avatar_url,
+        following_count: current_user.following.count,
+        followers_count: current_user.followers.count
       ),
       posts: posts.map { |post|
         post.as_json(only: [ :id, :body ], methods: [ :like_count ]).merge(
