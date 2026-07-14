@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { router } from "@inertiajs/react"
 import {
   Calendar,
   MapPin,
@@ -20,6 +21,8 @@ type UserInfo = {
   home_page_url: string
   created_at: string
   avatar_url: string | null
+  following_count: number
+  followers_count: number
 }
 
 type Props = {
@@ -30,11 +33,12 @@ type Props = {
 type StatItemProps = {
   label: string
   value: number
+  onClick: () => void
 }
 
-function StatItem({ label, value }: StatItemProps) {
+function StatItem({ label, value, onClick }: StatItemProps) {
   return (
-    <button className="flex items-baseline gap-1 hover:underline">
+    <button className="flex items-baseline gap-1 hover:underline cursor-pointer" onClick={onClick}>
       <span className="font-bold text-slate-900">{value}</span>
       <span className="text-slate-500 text-sm">{label}</span>
     </button>
@@ -107,8 +111,16 @@ export default function Index({ posts, current_user_info }: Props) {
         </div>
 
         <div className="flex gap-4 mt-3">
-          <StatItem label="フォロー中" value={87} />
-          <StatItem label="フォロワー" value={214} />
+          <StatItem
+            label="フォロー中"
+            value={current_user_info.following_count}
+            onClick={() => router.visit(`/users/${current_user_info.id}/following`)}
+          />
+          <StatItem
+            label="フォロワー"
+            value={current_user_info.followers_count}
+            onClick={() => router.visit(`/users/${current_user_info.id}/followers`)}
+          />
         </div>
       </div>
 

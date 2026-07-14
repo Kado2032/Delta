@@ -14,4 +14,12 @@ Rails.application.routes.draw do
   end
 
   resources :mypage, only: %i[index update]
+
+  resources :users, only: [:show] do
+    resource :follow, only: [ :create, :destroy ], controller: "follows"
+    member do
+      get :following
+      get :followers
+    end
+  end
 end

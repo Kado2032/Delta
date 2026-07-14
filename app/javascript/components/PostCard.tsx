@@ -59,14 +59,22 @@ export default function PostCard({ post, currentUserId, onEdit }: Props) {
   return (
     <article className="border-b border-slate-200 px-4 py-3 hover:bg-slate-50 transition-colors cursor-pointer">
       <div className="flex gap-3">
-        <div className={`h-10 w-10 rounded-full overflow-hidden bg-linear-to-br ${avatarGradient(post.user.id)} shrink-0`}>
+        <button
+          className={`h-10 w-10 rounded-full overflow-hidden bg-linear-to-br ${avatarGradient(post.user.id)} shrink-0 cursor-pointer`}
+          onClick={(e) => { e.stopPropagation(); router.get(`/users/${post.user.id}`) }}
+        >
           {post.user.avatar_url && (
             <img src={post.user.avatar_url} alt="avatar" className="h-full w-full object-cover" />
           )}
-        </div>
+        </button>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1 text-sm">
-            <span className="font-bold text-slate-900 truncate">{post.user.name}</span>
+            <button
+              className="font-bold text-slate-900 truncate hover:underline cursor-pointer"
+              onClick={(e) => { e.stopPropagation(); router.get(`/users/${post.user.id}`) }}
+            >
+              {post.user.name}
+            </button>
             <BadgeCheck className="h-4 w-4 text-violet-600 shrink-0" />
             <span className="text-slate-500 truncate">@{post.user.name}</span>
 
