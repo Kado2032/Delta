@@ -3,6 +3,14 @@ class CommentsController < ApplicationController
     post = Post.find(params[:post_id])
     comment = post.comments.build(comment_params.merge(user: current_user))
     if comment.save
+      if post.user != current_user
+        Notification.create!(
+          user: post.user,
+          actor: current_user,
+          notifiable: comment,
+          notification_type: :comment
+        )
+      end
       redirect_to post_path(post), notice: "コメントしました。"
     else
       redirect_to post_path(post), inertia: { errors: comment.errors.as_json }

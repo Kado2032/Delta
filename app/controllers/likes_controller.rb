@@ -3,13 +3,26 @@ class LikesController < ApplicationController
 
   def create
     like = current_user.likes.build(post: @post)
-    like.save
-    redirect_back fallback_location: posts_path, notice: "Post deleted successfully."
+    if like.save && @post.user != current_user
+      Notification.find_or_create_by(
+        user: @post.user,
+        actor: current_user,
+        notifiable: @post,
+        notification_type: :like
+      )
+    end
+    redirect_back fallback_location: posts_path
   end
 
   def destroy
     current_user.likes.find_by(post: @post)&.destroy
-    redirect_back fallback_location: posts_path, notice: "Post deleted successfully."
+    Notification.find_by(
+      user: @post.user,
+      actor: current_user,
+      notifiable: @post,
+      notification_type: :like
+    )&.destroy
+    redirect_back fallback_location: posts_path
   end
 
   def set_post
