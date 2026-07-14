@@ -11,6 +11,7 @@ export type Post = {
   id: number
   body: string
   like_count: number
+  comment_count: number
   liked: boolean
   user: {
     id: number
@@ -57,7 +58,10 @@ export default function PostCard({ post, currentUserId, onEdit }: Props) {
   const isOwner = post.user.id === currentUserId
 
   return (
-    <article className="border-b border-slate-200 px-4 py-3 hover:bg-slate-50 transition-colors cursor-pointer">
+    <article
+      className="border-b border-slate-200 px-4 py-3 hover:bg-slate-50 transition-colors cursor-pointer"
+      onClick={() => router.visit(`/posts/${post.id}`)}
+    >
       <div className="flex gap-3">
         <button
           className={`h-10 w-10 rounded-full overflow-hidden bg-linear-to-br ${avatarGradient(post.user.id)} shrink-0 cursor-pointer`}
@@ -110,10 +114,14 @@ export default function PostCard({ post, currentUserId, onEdit }: Props) {
             {post.body}
           </p>
           <div className="flex items-center mt-3 max-w-md text-slate-500">
-            <button className="flex items-center mr-5 gap-1.5 hover:text-teal-600 group">
+            <button
+              className="flex items-center mr-5 gap-1.5 hover:text-teal-600 group"
+              onClick={(e) => { e.stopPropagation(); router.visit(`/posts/${post.id}`) }}
+            >
               <span className="p-1.5 rounded-full group-hover:bg-teal-50">
                 <MessageCircle className="h-4 w-4" />
               </span>
+              <span className="text-xs">{post.comment_count}</span>
             </button>
             <button
               className="flex items-center gap-1.5 hover:text-rose-600 group"
